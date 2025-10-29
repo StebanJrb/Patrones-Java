@@ -1,45 +1,67 @@
-// Archivo: src/proxy/ComparacionProductoProxy.java
-
 package proxy;
 
-import java.time.LocalDateTime;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import singleton.ConfiguracionBD;
 
+/**
+ * PATRÓN PROXY
+ * -------------
+ * Controla el acceso al objeto real de comparación.
+ * Realiza auditoría y validaciones antes de delegar la acción.
+ */
 public class ComparacionProductoProxy implements IComparacionProducto {
-    
-    // Referencia al objeto real que debe ser controlado
-    private ComparacionProductoReal comparacionReal;
+
+    private ComparacionProductoReal comparadorReal;
 
     public ComparacionProductoProxy() {
-        // El proxy NO crea el objeto real inmediatamente (podríamos usar inicialización perezosa aquí),
-        // pero lo mantiene como referencia.
-        this.comparacionReal = new ComparacionProductoReal(); 
+        this.comparadorReal = new ComparacionProductoReal();
     }
 
-    /**
-     * El método del Proxy.
-     * Añade la lógica de auditoría ANTES de llamar al objeto real.
-     */
     @Override
     public void realizarComparacion(String productoA, String productoB, String usuario) {
-        
-        // --- Lógica de Auditoría (Pre-Operación) ---
-        logAuditoria(productoA, productoB, usuario);
+        System.out.println("[PROXY] Interceptando solicitud de comparación...");
 
-        // --- Delegación al Objeto Real ---
-        // Pasa el control para ejecutar la lógica de negocio real.
-        comparacionReal.realizarComparacion(productoA, productoB, usuario);
+        if (validarUsuario(usuario)) {
+            registrarAuditoria(usuario, productoA, productoB);
+            comparadorReal.realizarComparacion(productoA, productoB, usuario);
+        } else {
+            System.out.println("🚫 Acceso denegado. Usuario '" + usuario + "' no autorizado para comparar productos.");
+        }
     }
-    
-    /**
-     * Lógica adicional insertada por el Proxy.
-     */
-    private void logAuditoria(String productoA, String productoB, String usuario) {
-        String timestamp = LocalDateTime.now().toString();
-        System.out.println("\n--- 🕵️ [PROXY] REGISTRO DE AUDITORÍA ---");
-        System.out.println("FECHA/HORA: " + timestamp);
-        System.out.println("USUARIO: " + usuario);
-        System.out.println("ACCIÓN: Solicitud de comparación de productos.");
-        System.out.println("PRODUCTOS: " + productoA + " vs " + productoB);
-        System.out.println("----------------------------------------");
+
+    // --- Simula una validación simple de usuario ---
+    private boolean validarUsuario(String usuario) {
+        return usuario != null && !usuario.trim().isEmpty();
+    }
+
+    // --- Inserta la auditoría en la base de datos ---
+    private void registrarAuditoria(String usuario, String productoA, String productoB) {
+        ConfiguracionBD config = ConfiguracionBD.getInstancia();
+        String url = config.getUrlConexion();
+        String user = config.getUsuario();
+        String pass = config.getContrasena();
+
+        String sql = "INSERT INTO comparacion_auditoria (usuario, producto_a, producto_b) VALUES (?, ?, ?)";
+
+        try (Connection conn = DriverManager.getConnection(url, user, pass);
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, usuario);
+            ps.setString(2, productoA);
+            ps.setString(3, productoB);
+            ps.executeUpdate();
+
+            System.out.println("[PROXY] ✅ Auditoría registrada exitosamente en la base de datos.");
+
+        } catch (SQLException e) {
+            System.out.println("[PROXY] ⚠️ Error al registrar auditoría: " + e.getMessage());
+        }
+    }
+
+    public void realizarComparacion(String prodA, String prodB) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 }

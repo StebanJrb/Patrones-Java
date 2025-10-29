@@ -1,8 +1,13 @@
-// Archivo: src/singleton/Producto.java
-
 package singleton;
 
+/**
+ * Clase Producto
+ * --------------
+ * Representa un producto genérico dentro del e-commerce.
+ * Cada producto tiene nombre y precio (y se podrían agregar más atributos).
+ */
 public class Producto {
+
     private String nombre;
     private double precio;
 
@@ -17,5 +22,10 @@ public class Producto {
 
     public double getPrecio() {
         return precio;
+    }
+
+    @Override
+    public String toString() {
+        return nombre + " ($" + precio + ")";
     }
 }

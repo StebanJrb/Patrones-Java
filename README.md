@@ -1,51 +1,79 @@
 # 🛒 Patrones de Diseño de Software
 
-Este proyecto demuestra la implementación de tres patrones de diseño fundamentales en Java, aplicados a casos de uso comunes en una plataforma de E-commerce. El proyecto está estructurado con **Ant** y utiliza una carpeta separada para cada patrón.
+Este proyecto demuestra la implementación de patrones de diseño fundamentales en Java, aplicados a casos de uso comunes en una plataforma de E-commerce. El proyecto está estructurado con **Ant** y utiliza una carpeta separada para cada patrón.
+
+---
 
 ## 📁 Estructura del Proyecto
 
-Ecommerce-Patterns-Java/
-├── build.xml               # Script de construcción para Ant
+El árbol de directorios está organizado por patrón de diseño para una mejor comprensión.
+
+Patrones-Java/
+├── build.xml                       # Script de construcción para Ant
 ├── src/
-│   ├── MainApplication.java  # Clase principal para demostrar los patrones
-│
-│   ├── singleton/
-│   │   ├── ConfiguracionBD.java      # Implementación del Patrón Singleton
-│   │   ├── Producto.java
-│   │   └── ComparadorProductos.java  # Utiliza la instancia única de Singleton
+│   ├── MainApplication.java        # Clase principal para demostrar los patrones
+│   │
+│   ├── adapter/
+│   │   ├── CatalogoIntegrado.java    # Implementa la interfaz para la integración
+│   │   ├── ProductoAdapter.java      # Implementación del Patrón Adapter
+│   │   ├── ProductoBaseLocal.java    # Producto original del sistema
+│   │   ├── ProductoLocal.java
+│   │   ├── ProveedorExternoAPI.java  # Clase incompatible (Adaptee)
+│   │   └── ProveedorExternoProducto.java
+│   │
+│   ├── decorator/
+│   │   ├── DescuentoDecorator.java   # Decorador concreto: Añade descuento
+│   │   ├── EmpaqueRegaloDecorator.java # Decorador concreto: Añade empaque
+│   │   ├── GarantiaExtendidaDecorator.java # Decorador concreto: Añade garantía
+│   │   ├── ProductoBase.java         # Componente Concreto (Producto base)
+│   │   ├── ProductoComponent.java    # Interfaz del Componente
+│   │   └── ProductoDecorator.java    # Clase base del Decorador
+│   │
+│   ├── observer/
+│   │   ├── BoletinPromocional.java   # Implementación del Sujeto (Observable)
+│   │   ├── ClienteObserver.java      # Implementación del Observador
+│   │   ├── Observador.java           # Interfaz Observador
+│   │   └── Sujeto.java               # Interfaz Sujeto/Observable
 │   │
 │   ├── proxy/
-│   │   ├── IComparacionProducto.java    # Interfaz
-│   │   ├── ComparacionProductoReal.java # Objeto Real (Sujeto)
-│   │   └── ComparacionProductoProxy.java# Objeto Intermediario (Proxy)
+│   │   ├── ComparacionProductoProxy.java # Objeto Intermediario (Proxy)
+│   │   ├── ComparacionProductoReal.java  # Objeto Real (Sujeto)
+│   │   └── IComparacionProducto.java     # Interfaz
 │   │
-│   └── observer/
-│       ├── Subject.java            # Interfaz Sujeto/Observable
-│       ├── Observer.java           # Interfaz Observador
-│       ├── BoletinPromociones.java # Implementación del Sujeto (Observable)
-│       └── ClienteEmail.java       # Implementación del Observador
+│   ├── singleton/
+│   │   ├── ComparadorProductos.java  # Utiliza la instancia única de Singleton
+│   │   ├── ConfiguracionBD.java    # Implementación del Patrón Singleton
+│   │   └── Producto.java
+│   │
+│   └── template/
+│       ├── GestorPagos.java          # Clase concreta: Implementa PayPal
+│       ├── PagoPayPal.java           # Clase concreta: Implementa Tarjeta
+│       ├── PagoTarjeta.java
+│       └── PagoTemplate.java         # Clase abstracta del Patrón Template Method
 │
 └── README.md
-
 ## ✨ Patrones de Diseño: Explicación y Aplicación
 
-### 1. Patrón Singleton
+### 1. Patrón Singleton 🥇
 
-* **Breve Explicación:** Es un patrón creacional que asegura que una clase tenga **una única instancia** y proporciona un punto de acceso global a ella.
-* **Para qué sirve:** Es útil para manejar recursos compartidos o globales, evitando la creación de múltiples objetos que podrían causar conflictos o consumir demasiados recursos.
-* **Caso de Uso (E-commerce):** **Configuración Global para la Comparación de Productos.**
-    * La clase `ConfiguracionBD` se implementa como un Singleton para garantizar que todos los componentes, como el `ComparadorProductos`, accedan a la *misma* y *única* configuración de base de datos (credenciales, URL) a lo largo de la ejecución.
+Asegura que una clase tenga **una única instancia** y proporciona un punto de acceso global a ella. Útil para la gestión de recursos compartidos o configuraciones globales (`ConfiguracionBD`).
 
-### 2. Patrón Proxy
+### 2. Patrón Proxy 🛡️
 
-* **Breve Explicación:** Es un patrón estructural que proporciona un **sustituto o intermediario** para otro objeto, controlando el acceso al objeto real.
-* **Para qué sirve:** Permite añadir lógica adicional (como seguridad, *logging*, o *caching*) antes o después de acceder al objeto real, sin modificar su código.
-* **Caso de Uso (E-commerce):** **Auditoría de Comparación de Productos.**
-    * La clase `ComparacionProductoProxy` intercepta la solicitud de comparación. Realiza tareas de **auditoría (registro/logging)** antes de delegar la tarea de comparación real al `ComparacionProductoReal`. Esto añade un control sin ensuciar la lógica de negocio principal.
+Proporciona un **sustituto o intermediario** para otro objeto, controlando el acceso al objeto real. Se usa para añadir lógica adicional como **auditoría** o seguridad (`ComparacionProductoProxy`).
 
-### 3. Patrón Observer
+### 3. Patrón Observer 🔔
 
-* **Breve Explicación:** Es un patrón de comportamiento que define una relación de **uno a muchos (Sujeto-Observador)**, donde múltiples objetos (Observadores) son notificados automáticamente cuando el estado de un objeto central (Sujeto) cambia.
-* **Para qué sirve:** Se utiliza para implementar sistemas de suscripción/publicación y lograr un **desacoplamiento** entre los componentes.
-* **Caso de Uso (E-commerce):** **Suscripción al Boletín de Promociones.**
-    * El `BoletinPromociones` es el **Sujeto**. Los `ClienteEmail` son los **Observadores**. Cuando se publica una nueva promoción, el Sujeto notifica a todos los Observadores suscritos para que ejecuten su método de `actualizar()` (enviando el correo electrónico), manteniendo la lógica de la promoción separada de la lógica de notificación.
+Define una relación de **uno a muchos (Sujeto-Observador)**. Los observadores son notificados automáticamente cuando el estado del Sujeto cambia, logrando **desacoplamiento** (`BoletinPromocional` notifica a los `ClienteObserver`).
+
+### 4. Patrón Adapter 🔌
+
+Permite que la interfaz de una clase existente (**Adaptee**) se use como otra interfaz (**Target**). Útil para integrar sistemas incompatibles (adaptar un `ProveedorExternoAPI` al formato `ProductoLocal`).
+
+### 5. Patrón Decorator 🎁
+
+Permite adjuntar **responsabilidades adicionales** a un objeto de forma dinámica sin modificar su código base. Se usa para añadir características opcionales como descuentos o garantías (`DescuentoDecorator`).
+
+### 6. Patrón Template Method 🧱
+
+Define el esqueleto de un algoritmo en una operación, delegando la implementación de ciertos pasos a las subclases. Ideal para estandarizar un **flujo de trabajo** como el proceso de pago (`PagoTemplate`).

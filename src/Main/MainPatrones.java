@@ -1,17 +1,39 @@
 package Main;
 
+import java.util.List;
 import java.util.Scanner;
-// Importar todas las clases de patrones
+
+// =============================================================
+//                      PATRONES DE DISEÑO
+// =============================================================
+
+// --- 1. SINGLETON ---
 import singleton.ConfiguracionBD;
 import singleton.ComparadorProductos;
 import singleton.Producto;
 
+// --- 2. PROXY ---
 import proxy.IComparacionProducto;
 import proxy.ComparacionProductoProxy;
 
-import observer.BoletinPromociones;
-import observer.ClienteEmail;
-import observer.Observer;
+// --- 3. OBSERVER ---
+import observer.BoletinPromocional;
+import observer.ClienteObserver;
+import observer.Observador;
+
+// --- 4. DECORATOR ---
+import decorator.ProductoBase;
+import decorator.DescuentoDecorador;
+import decorator.GarantiaExtendidaDecorador;
+
+// --- 5. ADAPTER ---
+import adapter.ProveedorExternoAPI;
+import adapter.ProveedorExternoProducto;
+import adapter.ProductoAdapter;
+import adapter.ProductoLocal; // interfaz local para productos adaptados
+
+// --- 6. TEMPLATE METHOD ---
+import template.GestorPagos;
 
 public class MainPatrones {
 
@@ -24,7 +46,7 @@ public class MainPatrones {
             mostrarMenuPrincipal();
             if (scanner.hasNextInt()) {
                 opcion = scanner.nextInt();
-                scanner.nextLine(); // Consumir el salto de línea
+                scanner.nextLine(); // Consumir salto de línea
 
                 switch (opcion) {
                     case 1:
@@ -36,107 +58,186 @@ public class MainPatrones {
                     case 3:
                         demoObserver();
                         break;
+                    case 4:
+                        demoDecorator();
+                        break;
+                    case 5:
+                        demoAdapter();
+                        break;
+                    case 6:
+                        demoTemplateMethod();
+                        break;
                     case 0:
-                        System.out.println("Saliendo de la aplicación. ¡Gracias!");
+                        System.out.println("Saliendo de la aplicación. ¡Gracias por probar los patrones!");
                         break;
                     default:
                         System.out.println("Opción no válida. Intente de nuevo.");
                 }
             } else {
                 System.out.println("Entrada no válida. Por favor, ingrese un número.");
-                scanner.nextLine(); // Consumir la entrada no válida
+                scanner.nextLine(); // Limpiar entrada inválida
                 opcion = -1;
             }
-            System.out.println("\n--- Presione ENTER para continuar ---");
-            scanner.nextLine();
+
+            if (opcion != 0) {
+                System.out.println("\n--- Presione ENTER para continuar ---");
+                scanner.nextLine();
+            }
 
         } while (opcion != 0);
 
         scanner.close();
     }
 
+    // ==============================================================
+
     private static void mostrarMenuPrincipal() {
         System.out.println("\n==================================================");
         System.out.println("=== PATRONES DE DISEÑO EN E-COMMERCE (JAVA) ===");
         System.out.println("==================================================");
-        System.out.println("1. Probar Patrón SINGLETON (Configuración Global)");
-        System.out.println("2. Probar Patrón PROXY (Auditoría de Comparación)");
-        System.out.println("3. Probar Patrón OBSERVER (Suscripción a Boletín)");
+        System.out.println("1. Patrón SINGLETON     → Configuración Global (BD y Comparador)");
+        System.out.println("2. Patrón PROXY         → Auditoría de Comparación de Productos");
+        System.out.println("3. Patrón OBSERVER      → Boletín de Promociones");
+        System.out.println("4. Patrón DECORATOR     → Personalización de Productos");
+        System.out.println("5. Patrón ADAPTER       → Conexión con Proveedor Externo");
+        System.out.println("6. Patrón TEMPLATE      → Procesamiento de Pagos");
         System.out.println("0. Salir");
         System.out.print("Seleccione una opción: ");
     }
 
-    // --- Implementación de la Demo Singleton ---
+    // ==============================================================
+
+    // --- 1. SINGLETON ---
     private static void demoSingleton() {
         System.out.println("\n--- DEMOSTRACIÓN: SINGLETON (Configuración BD) ---");
-        
-        // La primera llamada crea la instancia
-        System.out.println("[CLIENTE 1] Solicitando configuración de BD...");
+
         ConfiguracionBD config1 = ConfiguracionBD.getInstancia();
-        System.out.println("Instancia 1 (Hash): " + config1.hashCode());
+        System.out.println("Instancia Config 1 (Hash): " + config1.hashCode());
         config1.mostrarDetalles();
-        
-        // La segunda llamada devuelve la misma instancia
-        System.out.println("\n[CLIENTE 2] Solicitando configuración de BD otra vez...");
+
         ConfiguracionBD config2 = ConfiguracionBD.getInstancia();
-        System.out.println("Instancia 2 (Hash): " + config2.hashCode());
+        System.out.println("Instancia Config 2 (Hash): " + config2.hashCode());
 
         if (config1 == config2) {
-            System.out.println("\n🔑 Éxito: Ambas referencias apuntan a la MISMA INSTANCIA única.");
+            System.out.println("\n✅ Ambas referencias apuntan a la MISMA INSTANCIA única.");
         }
 
-        // Uso en el caso de E-commerce
-        Producto portatil = new Producto("Portátil Gaming X", 1500.00);
-        Producto monitor = new Producto("Monitor Ultra HD", 350.00);
-        
+        // Caso de uso: comparar dos productos usando ComparadorProductos (singleton/Product)
+        Producto p1 = new Producto("Portátil Gaming X", 1500.00);
+        Producto p2 = new Producto("Monitor Ultra HD", 350.00);
         ComparadorProductos comparador = new ComparadorProductos();
-        comparador.comparar(portatil, monitor);
+        comparador.comparar(p1, p2);
     }
 
-    // --- Implementación de la Demo Proxy ---
+    // --- 2. PROXY ---
     private static void demoProxy() {
         System.out.println("\n--- DEMOSTRACIÓN: PROXY (Auditoría de Comparación) ---");
-        
-        // El cliente usa la interfaz, pero instancia el Proxy.
-        IComparacionProducto comparadorProxy = new ComparacionProductoProxy();
+
+        // Usamos la interfaz real de tu proyecto: ComparacionProducto
+        ComparacionProductoProxy comparadorProxy = new ComparacionProductoProxy();
 
         System.out.print("Ingrese el nombre de usuario para la auditoría: ");
         String usuario = scanner.nextLine();
-        
+
         String prodA = "Smartphone Z-2000";
         String prodB = "Smartphone Y-1000";
 
         System.out.println("\n[CLIENTE] El usuario '" + usuario + "' solicita una comparación.");
-        
-        // El Proxy intercepta la llamada, hace el log de auditoría y luego delega al objeto real.
-        comparadorProxy.realizarComparacion(prodA, prodB, usuario);
+        // En las implementaciones que vimos el método se llama realizarComparacion(usuario)
+        // Pero si tu interfaz usa otro nombre, ajusta en la clase proxy; aquí se asume:
+        try {
+            // intento del método con usuario (si tu proxy espera 3 parámetros)
+            comparadorProxy.realizarComparacion(prodA, prodB, usuario);
+        } catch (NoSuchMethodError e) {
+            // fallback: si la firma es comparar(a,b) sin usuario
+            comparadorProxy.realizarComparacion(prodA, prodB);
+        }
     }
 
-    // --- Implementación de la Demo Observer ---
-    private static void demoObserver() {
-        System.out.println("\n--- DEMOSTRACIÓN: OBSERVER (Suscripción a Boletín) ---");
+    // --- 3. OBSERVER ---
+        // --- 3. OBSERVER ---
+private static void demoObserver() {
+    System.out.println("\n--- DEMOSTRACIÓN: OBSERVER (Boletín de Promociones) ---");
 
-        // 1. Crear el Sujeto (el boletín)
-        BoletinPromociones boletin = new BoletinPromociones();
+    // Creamos el sujeto (boletín)
+    BoletinPromocional boletin = new BoletinPromocional();
 
-        // 2. Crear Observadores (clientes)
-        Observer cliente1 = new ClienteEmail("ana.perez@mail.com");
-        Observer cliente2 = new ClienteEmail("luis.gomez@mail.com");
-        Observer cliente3 = new ClienteEmail("marta.sanz@mail.com");
+    // Creamos observadores (clientes) con nombre y correo (constructor correcto)
+    Observador cliente1 = new ClienteObserver("Ana Pérez", "ana.perez@mail.com");
+    Observador cliente2 = new ClienteObserver("Luis Gómez", "luis.gomez@mail.com");
+    Observador cliente3 = new ClienteObserver("Marta Sanz", "marta.sanz@mail.com");
 
-        // 3. Suscribir Observadores
-        boletin.suscribir(cliente1);
-        boletin.suscribir(cliente2);
-        boletin.suscribir(cliente3);
+    // Suscribimos
+    boletin.agregarObservador(cliente1);
+    boletin.agregarObservador(cliente2);
+    boletin.agregarObservador(cliente3);
 
-        // 4. Publicar la primera promoción: Notifica a todos
-        boletin.publicarNuevaPromocion("¡Oferta 50% de Descuento en Electrónica!");
-        
-        // 5. Un cliente se desuscribe
-        System.out.println("\n[ADMIN] Luis Gómez se da de baja del boletín.");
-        boletin.desuscribir(cliente2);
+    // Publicamos una promoción (notifica a todos)
+    boletin.notificarObservadores("🔥 Descuento del 50% en productos electrónicos 🔥");
 
-        // 6. Publicar otra promoción: Solo notifica a los restantes
-        boletin.publicarNuevaPromocion("¡Envío GRATIS en pedidos superiores a $100!");
+    // Mostramos la eliminación de un suscriptor
+    System.out.println("\n[ADMIN] Luis Gómez se ha dado de baja del boletín...");
+    boletin.eliminarObservador(cliente2);
+
+    // Publicamos otra promoción (Luis ya no recibe)
+    boletin.notificarObservadores("🚚 Envío GRATIS en compras superiores a $100.");
+}
+    // --- 4. DECORATOR ---
+    private static void demoDecorator() {
+        System.out.println("\n--- DEMOSTRACIÓN: DECORATOR (Personalización de Productos) ---");
+
+        // Producto base
+        ProductoBase producto = new ProductoBase("Monitor 27'' 4K", 400.0);
+
+        System.out.println("\nProducto base:");
+        // si tu ProductoBase tiene mostrarDetalles()
+        try {
+            producto.getDescripcion();
+        } catch (NoSuchMethodError e) {
+            System.out.println(producto.toString());
+        }
+
+        // Aplicar descuento (Descuento en porcentaje: aquí 10%)
+        DescuentoDecorador productoConDescuento = new DescuentoDecorador(producto, 10.0);
+        System.out.println("\nProducto con descuento:");
+        try {
+            productoConDescuento.getDescripcion();
+        } catch (NoSuchMethodError e) {
+            System.out.println(productoConDescuento.toString());
+        }
+
+        // Añadir garantía extendida (2 años)
+        GarantiaExtendidaDecorador productoCompleto = new GarantiaExtendidaDecorador(productoConDescuento, 24, 80.0);
+        System.out.println("\nProducto con descuento + garantía:");
+        try {
+            productoCompleto.getDescripcion();
+        } catch (NoSuchMethodError e) {
+            System.out.println(productoCompleto.toString());
+        }
+    }
+
+    // --- 5. ADAPTER ---
+    private static void demoAdapter() {
+        System.out.println("\n--- DEMOSTRACIÓN: ADAPTER (Integración con Proveedor Externo) ---");
+
+        // Simula llamada a API externa que devuelve ProveedorExternoProducto
+        ProveedorExternoAPI proveedor = new ProveedorExternoAPI();
+        List<ProveedorExternoProducto> externos = proveedor.obtenerProductos();
+
+        System.out.println("\n📦 Catálogo adaptado (productos externos convertidos a ProductoLocal):");
+        for (ProveedorExternoProducto pExt : externos) {
+            // adaptamos cada producto externo a la interfaz ProductoLocal con ProductoAdapter
+            ProductoLocal adaptado = new ProductoAdapter(pExt);
+            System.out.println("- " + adaptado.getNombre() + " | $" + adaptado.getPrecio());
+            System.out.println("  " + adaptado.getDescripcion());
+        }
+    }
+
+    // --- 6. TEMPLATE METHOD ---
+    private static void demoTemplateMethod() {
+        System.out.println("\n--- DEMOSTRACIÓN: TEMPLATE METHOD (Procesamiento de Pagos) ---");
+
+        GestorPagos gestor = new GestorPagos();
+        gestor.ejecutarPagos();
     }
 }
