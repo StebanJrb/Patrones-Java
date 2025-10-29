@@ -8,50 +8,53 @@ Este proyecto demuestra la implementación de patrones de diseño fundamentales 
 
 El árbol de directorios está organizado por patrón de diseño para una mejor comprensión.
 
-Patrones-Java/
-├── build.xml                       # Script de construcción para Ant
-├── src/
-│   ├── MainApplication.java        # Clase principal para demostrar los patrones
-│   │
-│   ├── adapter/
-│   │   ├── CatalogoIntegrado.java    # Implementa la interfaz para la integración
-│   │   ├── ProductoAdapter.java      # Implementación del Patrón Adapter
-│   │   ├── ProductoBaseLocal.java    # Producto original del sistema
-│   │   ├── ProductoLocal.java
-│   │   ├── ProveedorExternoAPI.java  # Clase incompatible (Adaptee)
-│   │   └── ProveedorExternoProducto.java
-│   │
-│   ├── decorator/
-│   │   ├── DescuentoDecorator.java   # Decorador concreto: Añade descuento
-│   │   ├── EmpaqueRegaloDecorator.java # Decorador concreto: Añade empaque
-│   │   ├── GarantiaExtendidaDecorator.java # Decorador concreto: Añade garantía
-│   │   ├── ProductoBase.java         # Componente Concreto (Producto base)
-│   │   ├── ProductoComponent.java    # Interfaz del Componente
-│   │   └── ProductoDecorator.java    # Clase base del Decorador
-│   │
-│   ├── observer/
-│   │   ├── BoletinPromocional.java   # Implementación del Sujeto (Observable)
-│   │   ├── ClienteObserver.java      # Implementación del Observador
-│   │   ├── Observador.java           # Interfaz Observador
-│   │   └── Sujeto.java               # Interfaz Sujeto/Observable
-│   │
-│   ├── proxy/
-│   │   ├── ComparacionProductoProxy.java # Objeto Intermediario (Proxy)
-│   │   ├── ComparacionProductoReal.java  # Objeto Real (Sujeto)
-│   │   └── IComparacionProducto.java     # Interfaz
-│   │
-│   ├── singleton/
-│   │   ├── ComparadorProductos.java  # Utiliza la instancia única de Singleton
-│   │   ├── ConfiguracionBD.java    # Implementación del Patrón Singleton
-│   │   └── Producto.java
-│   │
-│   └── template/
-│       ├── GestorPagos.java          # Clase concreta: Implementa PayPal
-│       ├── PagoPayPal.java           # Clase concreta: Implementa Tarjeta
-│       ├── PagoTarjeta.java
-│       └── PagoTemplate.java         # Clase abstracta del Patrón Template Method
-│
-└── README.md
+## Estructura del proyecto
+
+- **Patrones-Java/**
+  - **build.xml** → Script de construcción para Ant
+  - **src/**
+    - **MainApplication.java** → Clase principal para demostrar los patrones
+
+    - **adapter/**
+      - CatalogoIntegrado.java → Implementa la interfaz para la integración
+      - ProductoAdapter.java → Implementación del Patrón Adapter
+      - ProductoBaseLocal.java → Producto original del sistema
+      - ProductoLocal.java
+      - ProveedorExternoAPI.java → Clase incompatible (Adaptee)
+      - ProveedorExternoProducto.java
+
+    - **decorator/**
+      - DescuentoDecorator.java → Añade descuento
+      - EmpaqueRegaloDecorator.java → Añade empaque
+      - GarantiaExtendidaDecorator.java → Añade garantía
+      - ProductoBase.java → Componente concreto
+      - ProductoComponent.java → Interfaz del componente
+      - ProductoDecorator.java → Clase base del decorador
+
+    - **observer/**
+      - BoletinPromocional.java → Sujeto (Observable)
+      - ClienteObserver.java → Observador concreto
+      - Observador.java → Interfaz Observador
+      - Sujeto.java → Interfaz Sujeto/Observable
+
+    - **proxy/**
+      - ComparacionProductoProxy.java → Proxy
+      - ComparacionProductoReal.java → Objeto Real (Sujeto)
+      - IComparacionProducto.java → Interfaz
+
+    - **singleton/**
+      - ComparadorProductos.java → Usa el Singleton
+      - ConfiguracionBD.java → Implementación del Singleton
+      - Producto.java
+
+    - **template/**
+      - GestorPagos.java → Implementa PayPal
+      - PagoPayPal.java → Implementa Tarjeta
+      - PagoTarjeta.java
+      - PagoTemplate.java → Clase abstracta (Template Method)
+
+  - **README.md**
+
 ## ✨ Patrones de Diseño: Explicación y Aplicación
 
 ### 1. Patrón Singleton 🥇
